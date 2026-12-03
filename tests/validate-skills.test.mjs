@@ -206,3 +206,23 @@ describe('Skill Validator', () => {
     assert.ok(output.skills[0].errors.length > 0);
   });
 });
+
+  it('should fail on invalid color format in --strict mode', () => {
+    const invalidColorDir = path.join(TEST_SKILLS_DIR, 'invalid-color');
+    fs.mkdirSync(invalidColorDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(invalidColorDir, 'SKILL.md'),
+      '---\nname: invalid-color\ndescription: Test skill with invalid color\ncolor: "not-a-hex"\n---\n# Invalid Color'
+    );
+    
+    // Non-strict mode should pass (only basic validation)
+    const nonStrictResult = runValidator(invalidColorDir);
+    assert.equal(nonStrictResult.code, 0, 'Non-strict mode should pass with invalid color');
+    
+    // Strict mode should fail (color pattern validation)
+    const strictResult = runValidatorWithFlags(invalidColorDir, ['--strict']);
+    assert.equal(strictResult.code, 1, 'Strict mode should fail with invalid color');
+    assert.match(strictResult.stderr + strictResult.stdout, /must match pattern/);
+    
+    fs.rmSync(invalidColorDir, { recursive: true, force: true });
+  });
