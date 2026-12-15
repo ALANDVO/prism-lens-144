@@ -226,3 +226,26 @@ describe('Skill Validator', () => {
     
     fs.rmSync(invalidColorDir, { recursive: true, force: true });
   });
+
+  it('should output JSON errors in --strict --json mode with invalid color', () => {
+    const invalidColorDir = path.join(TEST_SKILLS_DIR, 'invalid-color');
+    fs.mkdirSync(invalidColorDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(invalidColorDir, 'SKILL.md'),
+      '---\nname: invalid-color\ndescription: Test skill with invalid color\ncolor: "not-a-hex"\n---\n# Invalid Color'
+    );
+    
+    // Strict --json mode should fail and produce JSON output
+    const result = runValidatorWithFlags(invalidColorDir, ['--strict', '--json']);
+    const output = JSON.parse(result.stdout.trim());
+    assert.ok(output.valid === false, 'Should be invalid in strict --json mode');
+    assert.ok(Array.isArray(output.skills), 'Should have skills array');
+    assert.ok(output.skills.length > 0, 'Should have at least one skill');
+    assert.ok(output.skills[0].valid === false, 'Skill should be invalid');
+    assert.ok(output.skills[0].errors.length > 0, 'Should have error messages');
+    // Strict mode should include schema pattern validation error for color
+    const hasColorError = output.skills[0].errors.some(e => e.message.includes('color') || e.message.includes('must match pattern'));
+    assert.ok(hasColorError, 'Should include color validation error');
+    
+    fs.rmSync(invalidColorDir, { recursive: true, force: true });
+  });
