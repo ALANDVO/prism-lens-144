@@ -101,7 +101,7 @@ function validateMcpFile(filePath, pluginVariables) {
     if (!pluginVariables || !Object.prototype.hasOwnProperty.call(pluginVariables, placeholder)) {
       errors.push({ 
         file: relPath, 
-        message: `Undefined variable placeholder: \${${placeholder}} (not declared in plugin.json variables)` 
+        message: `Undefined variable placeholder: \${${placeholder}} (in file ${relPath} (declare in plugin.json variables)` 
       });
     }
   }
